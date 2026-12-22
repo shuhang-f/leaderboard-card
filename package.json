@@ -1,0 +1,11 @@
+{
+  "name": "leaderboard-card",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "example": "node scripts/render.mjs example/sample.json example/output"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

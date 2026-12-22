@@ -1,0 +1,16 @@
+{
+  "title": "Trending Collections",
+  "valueLabel": "Floor price",
+  "changeLabel": "7D change",
+  "source": "Sample data",
+  "asOf": "Not real prices",
+  "footer": "Your brand here",
+  "accent": "#ffd141",
+  "items": [
+    { "name": "Honey Badgers", "value": "0.0150 BTC", "change": 12.4 },
+    { "name": "Pixel Bees", "value": "0.0099 BTC", "change": 2.1 },
+    { "name": "Night Owls", "value": "0.0270 BTC", "change": -7.3 },
+    { "name": "Tiny Robots", "value": "0.0086 BTC", "change": 0 },
+    { "name": "Moon Cats", "value": "0.0189 BTC", "change": -1.6 }
+  ]
+}

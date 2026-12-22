@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  body { display: grid; place-items: center; font-family: Inter, system-ui, "Segoe UI", sans-serif; }
+  .card { --accent: #ffd141; --line: color-mix(in srgb, var(--accent) 20%, transparent); width: 820px; color: #fff; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .logo { width: 44px; height: 44px; object-fit: contain; }
+  h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+  .grid { display: grid; grid-template-columns: 56px 64px minmax(0, 1fr) 150px 96px; align-items: center; gap: 18px; padding: 0 20px; }
+  .labels { margin-bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 70%, transparent); }
+  .labels span, .value, .change { text-align: right; }
+  .labels span:first-child { grid-column: 4; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  li.grid { padding-block: 14px; background: #111; border: 1px solid var(--line); border-radius: 12px; animation: row-in .4s cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(var(--i) * 150ms); }
+  .rank { font-size: 32px; font-weight: 800; text-align: center; color: var(--accent); animation: pulse 2.6s ease-in-out .7s infinite; }
+  .thumb { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #000; background: var(--accent); }
+  .name { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .change { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .up { color: #29d67d; } .down { color: #ff5a5f; } .flat { color: #999; }
+  footer { display: flex; justify-content: space-between; gap: 24px; margin-top: 24px; font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--accent) 75%, transparent); }
+  @keyframes row-in { from { opacity: 0; transform: translateY(-20px); } }
+  @keyframes pulse { 50% { text-shadow: 0 0 10px var(--accent); } }
+  @media (prefers-reduced-motion: reduce) { li, .rank { animation: none; } }
+</style>
+</head>
+<body>
+<main class="card"></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+  const data = JSON.parse(document.getElementById("data").textContent);
+  const card = document.querySelector(".card");
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const picture = (src, className, fallback) => {
+    if (!src) return make("span", className, fallback);
+    const image = make("img", className);
+    image.src = src;
+    image.alt = "";
+    return image;
+  };
+  if (data.accent) card.style.setProperty("--accent", data.accent);
+
+  const header = make("header");
+  if (data.logo) header.append(picture(data.logo, "logo"));
+  header.append(make("h1", "", data.title));
+
+  const labels = make("div", "grid labels");
+  labels.append(make("span", "", data.valueLabel), make("span", "", data.changeLabel));
+
+  const list = make("ol");
+  data.items.forEach((item, index) => {
+    const row = make("li", "grid");
+    row.style.setProperty("--i", index);
+    const direction = item.change > 0 ? "up" : item.change < 0 ? "down" : "flat";
+    const change = `${item.change > 0 ? "+" : ""}${item.change.toFixed(1)}%`;
+    row.append(
+      make("span", "rank", index + 1),
+      picture(item.image, "thumb", item.name[0].toUpperCase()),
+      make("span", "name", item.name),
+      make("span", "value", item.value),
+      make("span", `change ${direction}`, change),
+    );
+    list.append(row);
+  });
+
+  const footer = make("footer");
+  footer.append(make("span", "", data.footer ?? ""), make("span", "", `${data.source} · ${data.asOf}`));
+  card.append(header, labels, list, footer);
+
+  const fit = () => {
+    card.style.zoom = 1;
+    card.style.zoom = Math.min((innerWidth * 0.9) / card.offsetWidth, (innerHeight * 0.9) / card.offsetHeight);
+  };
+  addEventListener("resize", fit);
+  fit();
+  document.fonts.ready.then(fit);
+</script>
+</body>
+</html>
